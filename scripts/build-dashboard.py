@@ -799,7 +799,7 @@ def render_explore(data):
     n = len(data["projects"]) + len(data.get("facilities", []))
     n_pilot = sum(1 for r in data["projects"] + data.get("facilities", []) if r.get("consent_profile"))
     tiles = [
-        (BASE + "consents/", f"Consent & Delivery Comparison ({n_pilot}-project pilot)", "Side-by-side matrix from council & Fast-track files: generators, water, noise, grid and builders"),
+        (BASE + "consents/", f"Consent & Delivery Comparison ({n_pilot} projects)", "Side-by-side matrix from council, OIO & Fast-track files: generators, water, noise, grid and builders"),
         (BASE + "report/", "2026 Market & Pipeline Report", "Full NZ data centre snapshot: live vs planned MW, AI builds, grid and consent bottlenecks"),
         (BASE + "community/", "Public Debate & Community Views", "Balanced summary of NZ power, water and consent concerns alongside economic arguments"),
         (BASE + "questions/", "Questions answered", f'{len(data.get("faqs", []))} sourced guides covering AI campuses, colocation, power, water, consents and rules'),
@@ -1107,15 +1107,15 @@ DASH_CSS = r"""
         .explore-dl a { color: var(--primary-color); font-weight: 500; text-decoration: none; border-bottom: 1px dotted rgba(0,121,107,0.5); }
         .explore-dl a:hover { border-bottom-style: solid; }
         .sub section.wide { max-width: 100%; }
-        .consent-tbl { min-width: 780px; }
-        .consent-tbl thead th { text-transform: none; letter-spacing: 0; font-size: 0.88em; vertical-align: top; padding: 14px 14px 12px; color: var(--text-dark); }
-        .consent-tbl thead th:first-child { text-transform: uppercase; letter-spacing: 1px; font-size: 0.78em; color: var(--text-light); width: 175px; }
-        .consent-th-title { display: block; font-size: 1.04em; font-weight: 700; color: var(--primary-color); margin-bottom: 3px; }
+        .consent-tbl { min-width: 860px; table-layout: fixed; }
+        .consent-tbl thead th { text-transform: none; letter-spacing: 0; font-size: 0.85em; vertical-align: top; padding: 12px 11px 10px; color: var(--text-dark); }
+        .consent-tbl thead th:first-child { text-transform: uppercase; letter-spacing: 0.8px; font-size: 0.75em; color: var(--text-light); width: 144px; }
+        .consent-th-title { display: block; font-size: 1.02em; font-weight: 700; color: var(--primary-color); margin-bottom: 3px; line-height: 1.25; }
         .consent-th-title a { border-bottom: 0; }
         .consent-th-title a:hover { text-decoration: underline; }
-        .consent-th-meta { display: block; font-size: 0.84em; font-weight: 400; color: var(--text-light); line-height: 1.4; }
-        .consent-tbl tbody th { text-align: left; font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-light); font-weight: 600; background: #F7F9FA; border-right: 1px solid #E0E7E9; border-bottom: 1px solid #ECEFF1; padding: 12px 14px; vertical-align: top; width: 175px; }
-        .consent-tbl tbody td { font-size: 0.91em; line-height: 1.55; padding: 12px 14px; border-right: 1px solid #F1F4F6; }
+        .consent-th-meta { display: block; font-size: 0.83em; font-weight: 400; color: var(--text-light); line-height: 1.35; }
+        .consent-tbl tbody th { text-align: left; font-size: 0.76em; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-light); font-weight: 600; background: #F7F9FA; border-right: 1px solid #E0E7E9; border-bottom: 1px solid #ECEFF1; padding: 10px 11px; vertical-align: top; width: 144px; }
+        .consent-tbl tbody td { font-size: 0.86em; line-height: 1.5; padding: 10px 11px; border-right: 1px solid #F1F4F6; overflow-wrap: break-word; }
         .consent-tbl tbody td:last-child { border-right: 0; }
         .consent-tbl tbody tr:nth-child(even) td { background: #FAFCFC; }
         .vis-pill { display: inline-block; font-size: 0.8em; font-weight: 600; padding: 2px 9px; border-radius: 999px; margin-bottom: 4px; }
@@ -2153,20 +2153,21 @@ def build_consents(ctx, shell):
 
     body = [
         '        <header>',
-        f'            <p class="eyebrow">Public-document comparison &middot; {len(recs)}-project pilot</p>',
+        f'            <p class="eyebrow">Public-document comparison &middot; {len(recs)} NZ projects</p>',
         '            <h1 class="page-title">New Zealand data centre consent &amp; delivery comparison</h1>',
-        f'            <p class="lede">A side-by-side technical and consenting comparison of {len(recs)} major New Zealand data centre (data center) projects &mdash; {proj_links} &mdash; compiled directly from Environment Southland decisions, Fast-track Approvals appendices, Auckland Council building consent records and operator disclosures.</p>',
+        f'            <p class="lede">A side-by-side technical and consenting comparison of {len(recs)} major New Zealand data centre (data center) projects &mdash; {proj_links} &mdash; compiled directly from Environment Southland decisions, Stratford District Council technical appendices, LINZ OIO decisions, Fast-track Approvals files, Auckland Council building consents and operator disclosures.</p>',
         f'            <p class="checked">Updated {esc(s["last_updated_fmt"])} &middot; {len(recs)} projects compared across {len(CONSENT_FIELDS)} parameters &middot; <a href="{BASE}{CONSENT_CSV_NAME}" download>Download CSV (CC BY 4.0)</a></p>',
         '            <p class="disclaimer">Every cell links to a verifiable public source. Where a non-notified council record is not published online, the field is explicitly marked &ldquo;not publicly disclosed&rdquo; rather than estimated. This is a personal project and does not represent any employer.</p>',
         '        </header>',
 
-        '        <div class="answer"><strong class="lbl">Three takeaways from the 3-project pilot</strong>'
-        '<strong>1. Transparency depends sharply on pathway:</strong> Environment Southland&rsquo;s regional RMA portal and the Fast-track Approvals portal publish full engineering PDFs (generator counts, fuel tanks, groundwater caps, dB noise assessments and Panel RFIs), whereas Auckland Council&rsquo;s non-notified Light Industry resource consents generally keep technical AEEs offline. '
-        '<strong>2. Consented ceilings can far exceed stated operational plans:</strong> Datagrid Makarewa holds consent for up to 84 diesel generators and 220.75 million litres/year of groundwater, but publicly states it expects to need fewer than 34 generators and under 66 million litres/year operationally. '
-        '<strong>3. Fast-track is not automatically faster:</strong> TenPeaks Stage 2 at Dairy Flat has spent over 18 months from referral across three substantive filings and Panel RFIs on electricity supply, whereas Datagrid&rsquo;s regional RMA decision took roughly six months from lodgement to grant.</div>',
+        '        <div class="answer"><strong class="lbl">Four takeaways from the public consent files</strong>'
+        '<strong>1. Transparency depends sharply on pathway:</strong> Environment Southland, Stratford District Council and the Fast-track portal publish full engineering PDFs (gensets, fuel tanks, water systems, dB noise assessments and RFIs), whereas Auckland Council&rsquo;s non-notified Light Industry resource consents generally keep technical AEEs offline. '
+        '<strong>2. Cooling choices diverge sharply even at 250&ndash;300 MW scale:</strong> Datagrid Makarewa consented up to 220.75M L/year of groundwater (expecting &lt;66M L/year + rainwater), whereas CDC &amp; Contact Stratford proposes ~112 air-cooled closed-loop chillers with zero ongoing cooling water take &mdash; matching Microsoft Westgate 2&rsquo;s zero-water air-cooled approach. '
+        '<strong>3. Consented ceilings can far exceed stated operational plans:</strong> Datagrid holds consent for up to 84 diesel generators (vs &lt;34 expected operationally), while Stratford&rsquo;s application models ~48 standby generators plus 128 BESS units under a strict 40 dB LAeq night-time rural limit (5 dB quieter than Dairy Flat&rsquo;s 45 dB LAeq AUP standard). '
+        '<strong>4. Fast-track is not automatically faster:</strong> TenPeaks Stage 2 at Dairy Flat has exceeded 18 months since referral across three substantive filings and Panel RFIs on power supply, whereas Datagrid&rsquo;s regional RMA decision took ~6 months, and Stratford&rsquo;s notification decision remains contested.</div>',
 
-        '        <section id="comparison" class="wide"><h2>Side-by-side matrix (council &amp; Fast-track records)</h2>',
-        '            <p class="pilot-note"><strong>Pilot scope:</strong> These three projects were chosen because they span New Zealand&rsquo;s three main consenting pathways &mdash; regional + district RMA (Southland), two-stage Fast-track (Auckland Rural/Future Urban), and non-notified Auckland Light Industry RMA + building consents. Click any project heading to view its full timeline and notes, or scroll horizontally on narrow screens.</p>',
+        '        <section id="comparison" class="wide"><h2>Side-by-side matrix (council, OIO &amp; Fast-track records)</h2>',
+        '            <p class="pilot-note"><strong>Selection basis:</strong> These four projects span New Zealand&rsquo;s four main consenting pathways &mdash; regional + district RMA granted non-notified (Southland), OIO + district/regional RMA with contested public notification (Taranaki), non-notified Auckland Light Industry RMA + building consents (Westgate), and two-stage Fast-track Approvals (Dairy Flat). Click any project heading to view its full timeline and notes, or scroll horizontally on narrow screens.</p>',
         '            <div class="tbl-wrap"><table class="dtable consent-tbl">'
         f'<thead><tr>{"".join(th_cols)}</tr></thead>'
         f'<tbody>{"".join(trs)}</tbody>'
@@ -2175,9 +2176,9 @@ def build_consents(ctx, shell):
 
         '        <section id="methodology"><h2>Methodology, disclosure rules &amp; open data</h2>',
         '            <ul class="blist">'
-        '<li><strong>Primary documents first:</strong> Figures are taken from published council decisions, s42A/s95 officer reports, Fast-track technical appendices and Panel minutes, building consent records, and dated operator announcements.</li>'
+        '<li><strong>Primary documents first:</strong> Figures are taken from published council decisions, s42A/s95 officer reports, Stratford District Council application appendices, LINZ OIO decisions, Fast-track technical appendices and Panel minutes, building consent records, and dated operator announcements.</li>'
         '<li><strong>No gap-filling on non-notified consents:</strong> Under the RMA, non-notified urban industrial consents are rarely uploaded as public PDF bundles. Missing fuel storage volumes, noise schedules or lodgement dates are marked &ldquo;not publicly disclosed&rdquo; rather than inferred from overseas templates.</li>'
-        '<li><strong>Units kept strictly separate:</strong> Substation ratings (such as Makarewa&rsquo;s 360 MVA Transpower agreement) are never summed with megawatt (MW) IT load or design capacity.</li>'
+        '<li><strong>Units kept strictly separate:</strong> Substation ratings (such as Makarewa&rsquo;s 360 MVA Transpower agreement or Stratford&rsquo;s 4 &times; 140 MVA transformers) are never summed with megawatt (MW) IT load or design capacity.</li>'
         '<li><strong>Context from NZ development-risk research:</strong> These project records sit alongside the <a href="/research/nz-data-centre-development-risk/">University of Auckland Master&rsquo;s research summary</a>, which found bundled Auckland data centre consents typically took around six months (mostly non-notified), while Transpower connection waits and transmission upgrades frequently set the true critical path.</li>'
         '</ul>',
         f'            <p>Download this comparison table as <a href="{BASE}{CONSENT_CSV_NAME}" download>CSV ({CONSENT_CSV_NAME}, CC BY 4.0)</a>, or explore the <a href="{BASE}">full {s["n_total"]}-entry tracker</a>, <a href="{BASE}report/">2026 Market &amp; Pipeline Report</a>, <a href="{BASE}questions/data-centre-resource-consent-nz/">how NZ resource consenting works</a>, <a href="{BASE}questions/data-centre-water-use-cooling-new-zealand/">water &amp; cooling guide</a>, and <a href="{BASE}questions/data-centre-power-grid-connection-nz/">Transpower grid connection guide</a>.</p>',
@@ -2190,7 +2191,7 @@ def build_consents(ctx, shell):
 
     path = BASE + "consents/"
     title = "NZ Data Centre Consent & Delivery Comparison (2026)"
-    desc = "Side-by-side comparison of NZ data centre consents, generators, water, noise limits, grid connections and builders from council and Fast-track files."
+    desc = "Side-by-side comparison of NZ data centre consents, generators, water, noise limits, grid connections and builders from council, OIO and Fast-track files."
     ld = [
         {
             "@type": "Article",
@@ -2251,14 +2252,14 @@ Spelling note: pages use New Zealand spelling "data centre"; the same topic is a
 - [Fiola Fan - profile](https://fiolafan.com/): Current role in data centre operations at a data centre operator in Auckland; education and certifications; earlier project work.
 - [Data Centres' Development Risk in New Zealand](https://fiolafan.com/research/nz-data-centre-development-risk/): Master's research summary on what slows data centre projects in New Zealand: planning and consenting, grid connection, and a critical-path comparison of grid upgrades with data centre delivery.
 - [New Zealand Data Centres: projects and news tracker](https://fiolafan.com/nz-data-centres/): Independent public-source tracker of {s["n_facilities"]} operating facility entries ({fmt_mw(s["op_mw"])} MW disclosed operating capacity) and {s["n_projects"]} new-build or expansion projects ({fmt_mw(s["uc_mw"])} MW disclosed design capacity under construction, {fmt_mw(s["con_mw"])} MW consenting, {fmt_mw(s["plan_mw"])} MW planned disclosed). Last updated: {s["last_updated"]}.
-- [NZ Data Centre Consent & Delivery Comparison (2026)](https://fiolafan.com/nz-data-centres/consents/): Side-by-side {n_pilot}-project pilot comparing primary council and Fast-track files across consent pathways, notification, duration, backup diesel generators, water & cooling, noise limits, grid connection and builders.
+- [NZ Data Centre Consent & Delivery Comparison (2026)](https://fiolafan.com/nz-data-centres/consents/): Side-by-side {n_pilot}-project comparison from primary council, OIO and Fast-track files across consent pathways, notification, duration, backup diesel generators, water & cooling, noise limits, grid connection and builders.
 - [New Zealand Data Centre Market & Pipeline Report (2026)](https://fiolafan.com/nz-data-centres/report/): Annual synthesis combining live tracker capacity, regional tables, AI campus pipeline, consenting and Transpower grid bottlenecks.
 - [Public Debate & Community Views](https://fiolafan.com/nz-data-centres/community/): Balanced, sourced overview of NZ community concerns (power, water, consenting) alongside economic arguments.
 
 ## New Zealand Data Centres Tracker — hubs and datasets (updated {s["last_updated"]})
 
 - [Tracker dashboard](https://fiolafan.com/nz-data-centres/): Main board of projects by status, operating facilities table, SVG capacity/regional charts, NZ MW Scale Calculator, instant search, "In short" summary, core Q&As and recent news.
-- [Consent & Delivery Comparison](https://fiolafan.com/nz-data-centres/consents/): {n_pilot}-project primary-document comparison table (Datagrid Makarewa, TenPeaks Dairy Flat, Microsoft Westgate 2) with CSV export.
+- [Consent & Delivery Comparison](https://fiolafan.com/nz-data-centres/consents/): {n_pilot}-project primary-document comparison table (Datagrid Makarewa, CDC & Contact Stratford, Microsoft Westgate 2, TenPeaks Dairy Flat) with CSV export.
 - [2026 Market & Pipeline Report](https://fiolafan.com/nz-data-centres/report/): Full 2026 overview of live vs announced MW, regional split, operators and grid/consent bottlenecks.
 - [Public Debate & Community Views](https://fiolafan.com/nz-data-centres/community/): Sourced summary of NZ public debate on power, water and consenting.
 - [Questions answered](https://fiolafan.com/nz-data-centres/questions/): {len(data.get("faqs", []))} sourced answers on NZ data centre counts, total MW capacity, AI data centres, colocation providers, electricity demand, water & cooling, Auckland construction, consenting and Transpower connections.

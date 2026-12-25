@@ -360,6 +360,26 @@
         {
           "name": "NZ Herald: CDC and Contact clear a hurdle for their proposed Taranaki data centre (20 Dec 2026)",
           "url": "https://www.nzherald.co.nz/business/cdc-and-contact-clear-a-hurdle-for-their-proposed-taranaki-data-centre-with-a-surprise-minimum-tech-insider/premium/BVM2ZARS4JHHHHIWMDMS3X3THI/"
+        },
+        {
+          "name": "Stratford District Council: Proposed Data Centre portal & FAQs (App 20.2026.523)",
+          "url": "https://www.stratford.govt.nz/our-services/resource-consents/proposed-data-centre"
+        },
+        {
+          "name": "Stratford District Council: Appendix 19 — Hazardous Substances Assessment (WWLA, PDF)",
+          "url": "https://www.stratford.govt.nz/repository/libraries/id:2cvuccagl1cxbygm8445/hierarchy/Data%20Centre%20Files/Appendix%2019%20-%20Hazardous%20Substances%20-%20Stratford%20Data%20Centre.pdf"
+        },
+        {
+          "name": "Stratford District Council: Appendix 18 — Acoustics & Vibration Assessment (Marshall Day, 4 Nov 2026, PDF)",
+          "url": "https://www.stratford.govt.nz/repository/libraries/id:2cvuccagl1cxbygm8445/hierarchy/Data%20Centre%20Files/Appendix%2018%20-%20Acoustics%20and%20Vibration%20Assessment%20-%20Stratford%20Data%20Centre.pdf"
+        },
+        {
+          "name": "Stratford District Council: Appendix 3 — Consultation Summary (Transpower & Powerco s95E approvals, 4 Nov 2026, PDF)",
+          "url": "https://www.stratford.govt.nz/repository/libraries/id:2cvuccagl1cxbygm8445/hierarchy/Data%20Centre%20Files/Appendix%203%20-%20Consultation%20Summary%20-%20Stratford%20Data%20Centre.pdf"
+        },
+        {
+          "name": "Stratford District Council: Application 20.2026.523 Acknowledgement Letter (10 Nov 2026, PDF)",
+          "url": "https://www.stratford.govt.nz/repository/libraries/id:2cvuccagl1cxbygm8445/hierarchy/Data%20Centre%20Files/Council%E2%80%99s%20Correspondence%20with%20the%20Applicant/Acknowledgement%20Letter%20-%20Stratford%20Data%20Centre.pdf"
         }
       ],
       "owner": "A proposed joint development of Contact Energy and CDC Data Centres. CDC is part-owned by Infratil. [3]",
@@ -408,7 +428,20 @@
         "largest-data-centre-in-new-zealand"
       ],
       "record_type": "project",
-      "last_checked": "2026-12-21"
+      "last_checked": "2026-12-25",
+      "consent_profile": {
+        "short_name": "CDC & Contact Stratford",
+        "doc_visibility": "High — Stratford District Council publishes application 20.2026.523 technical appendices (acoustics, hazardous substances, consultation) & LGOIMA releases; LINZ publishes OIO decision 202600686",
+        "pathway": "Dual-track: LINZ Overseas Investment Office consent (case 202600686, decided 4 Nov 2026, published 17 Dec 2026; min 120 MW, up to ~240–280 MW IT load) [6] + RMA 1991 Discretionary Activity land-use & subdivision application 20.2026.523 lodged with Stratford District Council (single-storey ~45,000 m² building, ~12 m height) [8][9][12], plus separate Taranaki Regional Council consents (stormwater, earthworks & backup air discharges) [11].",
+        "notification": "Notification decision pending — independent commissioner David McMahon appointed; Council sent s92 RFIs on 1 & 8 Dec 2026 [8]. Transpower (3 Nov) & Powerco (30 Oct) gave RMA s95E affected-party approvals [11]; local opponents (Energy Watch Taranaki, Climate Justice Taranaki & Stop Data Centres petition, Dec 2026) seek public notification [3][4][8].",
+        "duration": "OIO decided 4 Nov 2026 [6]. District RMA application 20.2026.523 lodged 9 Nov 2026 → s92 RFIs issued 1 & 8 Dec 2026; notification and substantive decisions still pending (~1.5 months elapsed as of late Dec 2026) [8][12].",
+        "generators": "Approximately 48 standby (emergency use) diesel generators proposed (exhaust stacks up to ~20 m high; compartmentalised double-bunded belly tanks; progressive monthly daytime testing one unit at a time), paired with 128 BESS units & 128 inverters for load smoothing [9][10]. Does not trigger Major Hazard Facilities Regs 2016; final fuel volumes confirmed in detailed design [9].",
+        "water_cooling": "Approximately 112 air-cooled screw compressor chillers on a closed-loop cooling system — no external water take or discharge for process cooling (water limited to initial fill with corrosion inhibitor; no ongoing operational cooling consumption) [9][10]. Front-of-house uses rainwater harvesting, on-site storage & a low-rate public water connection [9].",
+        "noise": "Recommended Stratford District Plan Rural zone limits at external dwelling notional boundaries (nearest dwellings ≥700 m away; most >1 km): 50 dB LAeq daytime (7am–10pm), 40 dB LAeq & 65 dB LAFmax night-time (10pm–7am) in normal operation, and up to 50 dB LAeq (any time) during rare emergency generator operation (Marshall Day Acoustics) [10].",
+        "grid": "New ~6 ha project substation ('Substation 2') with four 220/33/33 kV transformers rated at 140 MVA each (560 MVA installed / 420 MVA N-1; MVA never summed with MW), reusing retired TCC power-station connection assets next to Transpower's Stratford substation (Transpower s95E approval 3 Nov 2026; Powerco 33 kV relocation approved 30 Oct 2026) [9][10][11].",
+        "contractor": "Not publicly disclosed (OIO decision cites ~600 construction roles and ≥100 direct ongoing operational roles; consenting advisors include Barker & Associates, Marshall Day Acoustics & WWLA) [6][9][10].",
+        "schedule": "Final investment decision (FID) targeted mid-to-late 2027; initial operations possible by late 2028 if consented and approved [2]. Adjacent consented Stratford Solar Farm targets early 2027 construction; 500 MW BESS targeted early 2029 [10]."
+      }
     },
     {
       "id": "cdc-silverdale-expansion",
@@ -3482,10 +3515,10 @@
   "updates": [
     {
       "date": "2026-12-25",
-      "title": "Launched 3-project Consent & Delivery Comparison pilot (council & Fast-track records)",
+      "title": "Launched 4-project Consent & Delivery Comparison (council, OIO & Fast-track records)",
       "items": [
-        "Published the {{consents:|NZ Data Centre Consent & Delivery Comparison}} pilot comparing {{rec:datagrid-makarewa|Datagrid Makarewa}}, {{rec:tenpeaks-north-dairy-flat|TenPeaks North (Dairy Flat)}} and {{rec:microsoft-westgate-second|Microsoft Westgate 2}} across nine verifiable parameters: consent pathway, notification status, lodgement-to-decision timeline, backup diesel generators, water & cooling, noise limits, grid connection, builder and schedule.",
-        "Linked primary Environment Southland (APP-20252550), Fast-track Approvals (FTAA-2606-1246) and Auckland Council building consent records directly to each project's detail page under a new structured Consent & technical baseline section.",
+        "Published the {{consents:|NZ Data Centre Consent & Delivery Comparison}} comparing {{rec:datagrid-makarewa|Datagrid Makarewa}}, {{rec:cdc-contact-stratford|CDC & Contact Stratford}}, {{rec:microsoft-westgate-second|Microsoft Westgate 2}} and {{rec:tenpeaks-north-dairy-flat|TenPeaks North (Dairy Flat)}} across nine verifiable parameters: consent pathway, notification status, lodgement-to-decision timeline, backup diesel generators, water & cooling, noise limits, grid connection, builder and schedule.",
+        "Linked primary Environment Southland (APP-20252550), Stratford District Council (20.2026.523) & LINZ OIO (202600686), Fast-track Approvals (FTAA-2606-1246) and Auckland Council building consent records directly to each project's detail page under a new structured Consent & technical baseline section.",
         "Added machine-readable CSV export (nz-data-centres-consents.csv, CC BY 4.0) alongside transparent markers where non-notified council records do not publish technical PDFs."
       ]
     },
