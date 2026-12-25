@@ -2,7 +2,7 @@
   "title": "New Zealand Data Centres Tracker",
   "url": "https://fiolafan.com/nz-data-centres/",
   "license": "https://creativecommons.org/licenses/by/4.0/",
-  "last_updated": "2026-12-23",
+  "last_updated": "2026-12-25",
   "capacity_note": "Capacity figures are as publicly stated by each operator or linked primary source. Operator figures may represent IT load, design capacity, or campus potential; substation MVA ratings are never summed with MW. Projects or facilities with no published MW figure are counted in facility/project totals but excluded from MW sums. Planned total: the 112 MW shown for the 8 planned projects sums only the 6 planned projects with a disclosed MW figure (15 + 15 + 40 + 24 + 15 + 3). CDC Silverdale Campus One expansion (labelled “22 MW now, 60 MW+ planned”) is left out of that sum because it is an expansion of an operating campus already counted at 22 MW in the operating table, and CDC gives only a “60 MW+” campus potential; Data Igloo Karioi has no published MW figure. Announced project capacity of 717 MW = 340 MW under construction + 265 MW consenting + 112 MW planned. It mixes IT load, design capacity and campus potential, so it is indicative only.",
   "summary": {
     "total_records": 30,
@@ -35,7 +35,7 @@
       "status_note": "Horizontal works began 18 August 2026. Consented March 2026; full build still subject to a final investment decision. Datagrid's CEO has said the company expects to reach a final investment decision most probably in early 2027 (W.Media, 9 December 2026).",
       "target": "First phase targeted for 2028",
       "last_update": "2026-12-14",
-      "last_checked": "2026-12-21",
+      "last_checked": "2026-12-25",
       "source_name": "Datagrid",
       "source_url": "https://www.datagrid.nz/pr1-rc",
       "page_url": "https://fiolafan.com/nz-data-centres/datagrid-makarewa/"
@@ -56,7 +56,7 @@
       "status_note": "Construction began in September 2026, in front of Microsoft's first Westgate data centre.",
       "target": "Completion due 2028",
       "last_update": "2026-12-21",
-      "last_checked": "2026-12-21",
+      "last_checked": "2026-12-25",
       "source_name": "NZ Herald",
       "source_url": "https://www.nzherald.co.nz/business/microsoft-building-a-second-massive-data-centre-at-aucklands-westgate-tech-insider/premium/FRRTHFEVDNGKRHJVG23NFUJQP4/",
       "page_url": "https://fiolafan.com/nz-data-centres/microsoft-westgate-second/"
@@ -182,7 +182,7 @@
       "status_note": "Data centre, surf park and solar farm consented June 2024. Stage 2 hyperscale proposal is before a fast-track expert panel; no data centre construction start announced.",
       "target": "",
       "last_update": "2026-11-27",
-      "last_checked": "2026-12-08",
+      "last_checked": "2026-12-25",
       "source_name": "Shorelines Magazine",
       "source_url": "https://shorelines.co.nz/2026/11/27/surfers-servers-the-data-centre-warming-the-wave-pool/",
       "page_url": "https://fiolafan.com/nz-data-centres/tenpeaks-north-dairy-flat/"

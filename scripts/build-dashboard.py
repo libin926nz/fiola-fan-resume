@@ -46,12 +46,26 @@ BASE = "/nz-data-centres/"
 URL = SITE + BASE
 CSV_NAME = "nz-data-centres.csv"
 JSON_NAME = "nz-data-centres.json"
+CONSENT_CSV_NAME = "nz-data-centres-consents.csv"
 LLMS = ROOT / "llms.txt"
 ND = "Not publicly disclosed."
 TODAY = datetime.now(ZoneInfo("Pacific/Auckland")).date().isoformat()
 
 # Order of the board columns (left to right).
 STATUS_ORDER = ["under_construction", "consenting", "planned", "operational"]
+
+# Ordered rows for structured consent & delivery comparison (pilot + project baselines).
+CONSENT_FIELDS = [
+    ("pathway", "Consent pathway & IDs"),
+    ("notification", "Notification & review"),
+    ("duration", "Lodgement to decision"),
+    ("generators", "Backup diesel generators"),
+    ("water_cooling", "Water take & cooling"),
+    ("noise", "Noise limits"),
+    ("grid", "Grid connection & substation"),
+    ("contractor", "Builder / contractor"),
+    ("schedule", "Target & schedule status"),
+]
 
 
 # ---------------------------------------------------------------- helpers
@@ -155,6 +169,8 @@ class Ctx:
             href = BASE + CSV_NAME
         elif kind == "updates":
             href = BASE + "updates/"
+        elif kind == "consents":
+            href = BASE + "consents/"
         else:
             raise SystemExit(f"unknown link kind {kind}")
         return f'<a href="{href}">{text}</a>'
@@ -781,19 +797,26 @@ def render_ask_box(context_label="dashboard"):
 
 def render_explore(data):
     n = len(data["projects"]) + len(data.get("facilities", []))
+    n_pilot = sum(1 for r in data["projects"] + data.get("facilities", []) if r.get("consent_profile"))
     tiles = [
+        (BASE + "consents/", f"Consent & Delivery Comparison ({n_pilot}-project pilot)", "Side-by-side matrix from council & Fast-track files: generators, water, noise, grid and builders"),
         (BASE + "report/", "2026 Market & Pipeline Report", "Full NZ data centre snapshot: live vs planned MW, AI builds, grid and consent bottlenecks"),
         (BASE + "community/", "Public Debate & Community Views", "Balanced summary of NZ power, water and consent concerns alongside economic arguments"),
         (BASE + "questions/", "Questions answered", f'{len(data.get("faqs", []))} sourced guides covering AI campuses, colocation, power, water, consents and rules'),
         (BASE + "operators/", "Operators", f'{len(data.get("operators", []))} operators and developers, with every site they run or plan'),
         (BASE + "regions/", "Regions", f'Auckland, Hamilton, Wellington, Christchurch, Southland and more ({len(data.get("regions", []))} regions)'),
-        (BASE + CSV_NAME, "Download the data (CSV / JSON)", f"All {n} projects and facilities in CSV (and JSON below), CC BY 4.0"),
     ]
     out = []
     for href, h, sub in tiles:
-        dl = ' download' if href.endswith(".csv") else ""
-        out.append(f'<a class="xtile" href="{esc(href)}"{dl}><strong>{esc(h)}</strong><span>{esc(sub)}</span></a>')
-    return '<div class="xgrid">' + "\n".join(out) + "</div>"
+        out.append(f'<a class="xtile" href="{esc(href)}"><strong>{esc(h)}</strong><span>{esc(sub)}</span></a>')
+    dl_bar = (
+        '<p class="explore-dl"><strong>Open data (CC BY 4.0):</strong> '
+        f'<a href="{BASE}{CSV_NAME}" download>All {n} entries (CSV)</a> &middot; '
+        f'<a href="{BASE}{JSON_NAME}" download>Full dataset (JSON)</a> &middot; '
+        f'<a href="{BASE}{CONSENT_CSV_NAME}" download>Consent comparison (CSV)</a> &middot; '
+        f'<a href="{BASE}updates/">Update log</a></p>'
+    )
+    return '<div class="xgrid">' + "\n".join(out) + "</div>\n" + dl_bar
 
 
 def render_facilities_table(data):
@@ -1079,6 +1102,26 @@ DASH_CSS = r"""
         .xtile strong { display: block; color: var(--primary-color); margin-bottom: 4px; }
         .xtile span { font-size: 0.88em; color: var(--text-light); line-height: 1.5; }
         .xtile:hover { border-top-color: var(--accent-color); }
+        .explore-dl { margin: 14px 0 0; padding: 10px 14px; background: #F4F9F8; border-radius: 6px; border: 1px solid #DCE7E5; font-size: 0.88em; color: var(--text-light); line-height: 1.6; }
+        .explore-dl strong { color: var(--primary-color); }
+        .explore-dl a { color: var(--primary-color); font-weight: 500; text-decoration: none; border-bottom: 1px dotted rgba(0,121,107,0.5); }
+        .explore-dl a:hover { border-bottom-style: solid; }
+        .sub section.wide { max-width: 100%; }
+        .consent-tbl { min-width: 780px; }
+        .consent-tbl thead th { text-transform: none; letter-spacing: 0; font-size: 0.88em; vertical-align: top; padding: 14px 14px 12px; color: var(--text-dark); }
+        .consent-tbl thead th:first-child { text-transform: uppercase; letter-spacing: 1px; font-size: 0.78em; color: var(--text-light); width: 175px; }
+        .consent-th-title { display: block; font-size: 1.04em; font-weight: 700; color: var(--primary-color); margin-bottom: 3px; }
+        .consent-th-title a { border-bottom: 0; }
+        .consent-th-title a:hover { text-decoration: underline; }
+        .consent-th-meta { display: block; font-size: 0.84em; font-weight: 400; color: var(--text-light); line-height: 1.4; }
+        .consent-tbl tbody th { text-align: left; font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-light); font-weight: 600; background: #F7F9FA; border-right: 1px solid #E0E7E9; border-bottom: 1px solid #ECEFF1; padding: 12px 14px; vertical-align: top; width: 175px; }
+        .consent-tbl tbody td { font-size: 0.91em; line-height: 1.55; padding: 12px 14px; border-right: 1px solid #F1F4F6; }
+        .consent-tbl tbody td:last-child { border-right: 0; }
+        .consent-tbl tbody tr:nth-child(even) td { background: #FAFCFC; }
+        .vis-pill { display: inline-block; font-size: 0.8em; font-weight: 600; padding: 2px 9px; border-radius: 999px; margin-bottom: 4px; }
+        .vis-pill.is-high { background: #E0F2F1; color: #00695C; }
+        .vis-pill.is-limited { background: #FFF3E0; color: #BF360C; }
+        .pilot-note { background: #F4F9F8; border-left: 4px solid var(--primary-color); border-radius: 6px; padding: 12px 16px; font-size: 0.92em; line-height: 1.6; color: var(--text-dark); margin: 0 0 18px; }
         .tbl-wrap { overflow-x: auto; background: var(--white); border-radius: 8px; box-shadow: var(--shadow); }
         .dtable { width: 100%; border-collapse: collapse; font-size: 0.92em; }
         .dtable th { text-align: left; font-size: 0.78em; text-transform: uppercase; letter-spacing: 1px; color: var(--text-light); font-weight: 500; padding: 12px 14px; border-bottom: 2px solid var(--secondary-color); background: #F7F9FA; }
@@ -1269,6 +1312,7 @@ class Shell:
         # Same footer markup as the rest of the site, without the personal name line.
         self.footer = ('<footer>\n        <p>&copy; 2026 fiolafan.com &bull; <a href="/" style="color: var(--primary-color);">Home</a> &bull; '
                        f'<a href="{BASE}" style="color: var(--primary-color);">NZ data centres</a> &bull; '
+                       f'<a href="{BASE}consents/" style="color: var(--primary-color);">Consents</a> &bull; '
                        f'<a href="{BASE}report/" style="color: var(--primary-color);">2026 Report</a> &bull; '
                        f'<a href="{BASE}community/" style="color: var(--primary-color);">Community</a> &bull; '
                        '<a href="/research/nz-data-centre-development-risk/" style="color: var(--primary-color);">Research</a></p>\n    </footer>')
@@ -1280,6 +1324,7 @@ class Shell:
             (BASE + "operators/", "Operators"),
             (BASE + "regions/", "Regions"),
             (BASE + "updates/", "Updates"),
+            (BASE + "consents/", "Consents Comparison"),
             (BASE + "report/", "2026 Report"),
             (BASE + "community/", "Public Debate"),
             (BASE + CSV_NAME, "Download CSV"),
@@ -1428,6 +1473,19 @@ def build_record(ctx, shell, r):
         body.append(f'        <section id="consent"><h2>Consent and approvals</h2><p>{ctx.rich(r.get("consent"), n, w)}</p></section>')
     else:
         undisclosed.append("Consent and approvals")
+    cp = r.get("consent_profile")
+    if cp:
+        cp_rows = []
+        if cp.get("doc_visibility"):
+            cp_rows.append(f'<div><dt>Public-document visibility</dt><dd>{esc(cp["doc_visibility"])}</dd></div>')
+        for fk, flbl in CONSENT_FIELDS:
+            cp_rows.append(f'<div><dt>{esc(flbl)}</dt><dd>{ctx.rich(cp.get(fk), n, w)}</dd></div>')
+        body.append(
+            '        <section id="consent-baseline"><h2>Consent &amp; technical baseline</h2>'
+            f'<p>Structured parameters extracted from primary council, Fast-track and company disclosures. '
+            f'<a href="{BASE}consents/">Compare side-by-side with other NZ projects &rarr;</a></p>'
+            f'<dl class="kv" aria-label="Consent and technical baseline">{"".join(cp_rows)}</dl></section>'
+        )
     if r.get("contractor"):
         body.append(f'        <section id="construction"><h2>Construction and contractors</h2><p>{ctx.rich(r.get("contractor"), n, w)}</p></section>')
     else:
@@ -1986,9 +2044,200 @@ def build_community(ctx, shell):
     return path, title, shell.render(path, title, desc, "\n".join(body), ld, crumbs)
 
 
+def write_consents_csv(ctx):
+    """Machine-readable CSV export for all projects with structured consent_profile data (CC BY 4.0)."""
+    path = SECTION / CONSENT_CSV_NAME
+    recs = [r for r in ctx.data["projects"] + ctx.data.get("facilities", []) if r.get("consent_profile")]
+    fields = (
+        ["id", "short_name", "operator", "region", "location", "status", "capacity_label", "doc_visibility"]
+        + [fk for fk, _ in CONSENT_FIELDS]
+        + ["last_checked", "page_url", "primary_sources"]
+    )
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=fields, extrasaction="ignore")
+        w.writeheader()
+        for r in recs:
+            cp = r["consent_profile"]
+            srcs = r.get("sources") or []
+            cited_nums = sorted({
+                int(m.group(1))
+                for fk, _ in CONSENT_FIELDS
+                for m in re.finditer(r"\[(\d+)\]", cp.get(fk) or "")
+            })
+            src_urls = [srcs[i - 1]["url"] for i in cited_nums if 1 <= i <= len(srcs)]
+            row = {
+                "id": r["id"],
+                "short_name": cp.get("short_name") or r["name"],
+                "operator": r["operator"],
+                "region": ctx.regs[r["region"]]["name"],
+                "location": r["location"],
+                "status": status_label(ctx.data, r["status"]),
+                "capacity_label": r.get("capacity_label") or "n/a",
+                "doc_visibility": cp.get("doc_visibility") or "",
+                "last_checked": r.get("last_checked") or ctx.data["meta"]["last_updated"],
+                "page_url": SITE + rec_url(r["id"]),
+                "primary_sources": " | ".join(src_urls),
+            }
+            for fk, _ in CONSENT_FIELDS:
+                row[fk] = strip_markup(cp.get(fk) or ND)
+            w.writerow(row)
+    return path
+
+
+def build_consents(ctx, shell):
+    """Side-by-side comparison of NZ data centre consents, technical baselines and delivery records."""
+    d = ctx.data
+    s = compute_stats(d)
+    recs = [r for r in d["projects"] + d.get("facilities", []) if r.get("consent_profile")]
+
+    # Consolidate only cited sources across the compared projects, deduplicating by URL
+    all_srcs = []
+    url_to_idx = {}
+
+    def register_src(src_obj):
+        u = src_obj["url"]
+        if u not in url_to_idx:
+            all_srcs.append(src_obj)
+            url_to_idx[u] = len(all_srcs)
+        return url_to_idx[u]
+
+    def render_cell(r, text):
+        if text is None:
+            return esc(ND)
+        srcs = r.get("sources") or []
+        out = esc(text)
+
+        def remap_cite(m):
+            n = int(m.group(1))
+            if not 1 <= n <= len(srcs):
+                raise SystemExit(f"citation [{n}] out of range in consents comparison for {r['id']}")
+            gi = register_src(srcs[n - 1])
+            return f'<sup class="cite"><a href="#src-{gi}" aria-label="Source {gi}">[{gi}]</a></sup>'
+
+        return re.sub(r"\s?\[(\d+)\]", remap_cite, out)
+
+    # Table header columns (one per project)
+    th_cols = ['<th scope="col">Parameter</th>']
+    for r in recs:
+        cp = r["consent_profile"]
+        reg_name = ctx.regs[r["region"]]["name"]
+        st_lbl = status_label(d, r["status"])
+        cap_lbl = r.get("capacity_label") or "MW not disclosed"
+        th_cols.append(
+            '<th scope="col">'
+            f'<span class="consent-th-title"><a href="{esc(rec_url(r["id"]))}">{esc(cp.get("short_name") or r["name"])}</a></span>'
+            f'<span class="consent-th-meta">{esc(reg_name)} &middot; {esc(st_lbl)} &middot; {esc(cap_lbl)}</span>'
+            '</th>'
+        )
+
+    # Row 0: Public-document visibility
+    vis_tds = []
+    for r in recs:
+        vis = r["consent_profile"].get("doc_visibility") or ""
+        is_high = vis.lower().startswith("high")
+        pill_cls = "is-high" if is_high else "is-limited"
+        pill_lbl = "High public visibility" if is_high else "Limited public visibility"
+        detail = vis.split("—", 1)[1].strip() if "—" in vis else vis
+        vis_tds.append(f'<td><span class="vis-pill {pill_cls}">{esc(pill_lbl)}</span><br>{esc(detail)}</td>')
+    trs = ['<tr><th scope="row">Public-document visibility</th>' + "".join(vis_tds) + '</tr>']
+
+    # Rows 1..9: structured parameters
+    for fk, flbl in CONSENT_FIELDS:
+        tds = [f'<td>{render_cell(r, r["consent_profile"].get(fk))}</td>' for r in recs]
+        trs.append(f'<tr><th scope="row">{esc(flbl)}</th>' + "".join(tds) + '</tr>')
+
+    proj_links = ", ".join(
+        f'<a href="{esc(rec_url(r["id"]))}">{esc(r["consent_profile"].get("short_name") or r["name"])}</a>'
+        for r in recs
+    )
+
+    body = [
+        '        <header>',
+        f'            <p class="eyebrow">Public-document comparison &middot; {len(recs)}-project pilot</p>',
+        '            <h1 class="page-title">New Zealand data centre consent &amp; delivery comparison</h1>',
+        f'            <p class="lede">A side-by-side technical and consenting comparison of {len(recs)} major New Zealand data centre (data center) projects &mdash; {proj_links} &mdash; compiled directly from Environment Southland decisions, Fast-track Approvals appendices, Auckland Council building consent records and operator disclosures.</p>',
+        f'            <p class="checked">Updated {esc(s["last_updated_fmt"])} &middot; {len(recs)} projects compared across {len(CONSENT_FIELDS)} parameters &middot; <a href="{BASE}{CONSENT_CSV_NAME}" download>Download CSV (CC BY 4.0)</a></p>',
+        '            <p class="disclaimer">Every cell links to a verifiable public source. Where a non-notified council record is not published online, the field is explicitly marked &ldquo;not publicly disclosed&rdquo; rather than estimated. This is a personal project and does not represent any employer.</p>',
+        '        </header>',
+
+        '        <div class="answer"><strong class="lbl">Three takeaways from the 3-project pilot</strong>'
+        '<strong>1. Transparency depends sharply on pathway:</strong> Environment Southland&rsquo;s regional RMA portal and the Fast-track Approvals portal publish full engineering PDFs (generator counts, fuel tanks, groundwater caps, dB noise assessments and Panel RFIs), whereas Auckland Council&rsquo;s non-notified Light Industry resource consents generally keep technical AEEs offline. '
+        '<strong>2. Consented ceilings can far exceed stated operational plans:</strong> Datagrid Makarewa holds consent for up to 84 diesel generators and 220.75 million litres/year of groundwater, but publicly states it expects to need fewer than 34 generators and under 66 million litres/year operationally. '
+        '<strong>3. Fast-track is not automatically faster:</strong> TenPeaks Stage 2 at Dairy Flat has spent over 18 months from referral across three substantive filings and Panel RFIs on electricity supply, whereas Datagrid&rsquo;s regional RMA decision took roughly six months from lodgement to grant.</div>',
+
+        '        <section id="comparison" class="wide"><h2>Side-by-side matrix (council &amp; Fast-track records)</h2>',
+        '            <p class="pilot-note"><strong>Pilot scope:</strong> These three projects were chosen because they span New Zealand&rsquo;s three main consenting pathways &mdash; regional + district RMA (Southland), two-stage Fast-track (Auckland Rural/Future Urban), and non-notified Auckland Light Industry RMA + building consents. Click any project heading to view its full timeline and notes, or scroll horizontally on narrow screens.</p>',
+        '            <div class="tbl-wrap"><table class="dtable consent-tbl">'
+        f'<thead><tr>{"".join(th_cols)}</tr></thead>'
+        f'<tbody>{"".join(trs)}</tbody>'
+        '</table></div>',
+        '        </section>',
+
+        '        <section id="methodology"><h2>Methodology, disclosure rules &amp; open data</h2>',
+        '            <ul class="blist">'
+        '<li><strong>Primary documents first:</strong> Figures are taken from published council decisions, s42A/s95 officer reports, Fast-track technical appendices and Panel minutes, building consent records, and dated operator announcements.</li>'
+        '<li><strong>No gap-filling on non-notified consents:</strong> Under the RMA, non-notified urban industrial consents are rarely uploaded as public PDF bundles. Missing fuel storage volumes, noise schedules or lodgement dates are marked &ldquo;not publicly disclosed&rdquo; rather than inferred from overseas templates.</li>'
+        '<li><strong>Units kept strictly separate:</strong> Substation ratings (such as Makarewa&rsquo;s 360 MVA Transpower agreement) are never summed with megawatt (MW) IT load or design capacity.</li>'
+        '<li><strong>Context from NZ development-risk research:</strong> These project records sit alongside the <a href="/research/nz-data-centre-development-risk/">University of Auckland Master&rsquo;s research summary</a>, which found bundled Auckland data centre consents typically took around six months (mostly non-notified), while Transpower connection waits and transmission upgrades frequently set the true critical path.</li>'
+        '</ul>',
+        f'            <p>Download this comparison table as <a href="{BASE}{CONSENT_CSV_NAME}" download>CSV ({CONSENT_CSV_NAME}, CC BY 4.0)</a>, or explore the <a href="{BASE}">full {s["n_total"]}-entry tracker</a>, <a href="{BASE}report/">2026 Market &amp; Pipeline Report</a>, <a href="{BASE}questions/data-centre-resource-consent-nz/">how NZ resource consenting works</a>, <a href="{BASE}questions/data-centre-water-use-cooling-new-zealand/">water &amp; cooling guide</a>, and <a href="{BASE}questions/data-centre-power-grid-connection-nz/">Transpower grid connection guide</a>.</p>',
+        '            <div class="cite-box"><strong>How to cite this comparison (CC BY 4.0):</strong>'
+        f'<code>New Zealand Data Centres Tracker (2026). NZ Data Centre Consent &amp; Delivery Comparison (2026). Updated {esc(s["last_updated_fmt"])}. Available at {SITE}{BASE}consents/ (CC BY 4.0).</code></div>',
+        '        </section>',
+
+        '        ' + sources_html(all_srcs),
+    ]
+
+    path = BASE + "consents/"
+    title = "NZ Data Centre Consent & Delivery Comparison (2026)"
+    desc = "Side-by-side comparison of NZ data centre consents, generators, water, noise limits, grid connections and builders from council and Fast-track files."
+    ld = [
+        {
+            "@type": "Article",
+            "@id": SITE + path + "#article",
+            "headline": title,
+            "name": title,
+            "description": desc,
+            "url": SITE + path,
+            "mainEntityOfPage": SITE + path,
+            "inLanguage": "en-NZ",
+            "datePublished": "2026-12-25",
+            "dateModified": s["last_updated"],
+            "image": SITE + "/assets/og-nz-data-centres.png",
+            "isAccessibleForFree": True,
+            "isPartOf": {"@id": URL + "#page"},
+            "publisher": {"@type": "Organization", "name": "fiolafan.com", "url": SITE + "/"},
+            "about": [
+                {"@type": "Thing", "name": "New Zealand data centre resource consents"},
+                {"@type": "Thing", "name": "Fast-track Approvals Act data centres"},
+                {"@type": "Thing", "name": "Data centre diesel generators water cooling noise New Zealand"},
+            ],
+        },
+        {
+            "@type": "Dataset",
+            "@id": SITE + path + "#dataset",
+            "name": "New Zealand data centre consent and delivery comparison dataset",
+            "description": desc,
+            "url": SITE + path,
+            "license": "https://creativecommons.org/licenses/by/4.0/",
+            "isAccessibleForFree": True,
+            "inLanguage": "en-NZ",
+            "dateModified": s["last_updated"],
+            "spatialCoverage": {"@type": "Place", "name": "New Zealand"},
+            "creator": {"@type": "Organization", "name": "fiolafan.com", "url": SITE + "/"},
+            "distribution": [
+                {"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": URL + CONSENT_CSV_NAME},
+            ],
+        },
+    ]
+    crumbs = [("/", "Home"), (BASE, "NZ data centres"), (path, "Consent & Delivery Comparison")]
+    return path, title, shell.render(path, title, desc, "\n".join(body), ld, crumbs)
+
+
 def write_llms_txt(data):
     s = compute_stats(data)
     op_names = ", ".join(o["name"] for o in data.get("operators", []))
+    n_pilot = sum(1 for r in data["projects"] + data.get("facilities", []) if r.get("consent_profile"))
     content = f"""# Fiola Fan
 
 > Fiola Fan is a Graduate Technical Operations Engineer at a data centre operator in Auckland, New Zealand, working in a live data-centre environment. She completed a Master of Civil Engineering at the University of Auckland in June 2026 and holds a PMP (issued February 2026). Her earlier career includes 14 years of capital-project work in data centre, semiconductor and manufacturing facilities (including Intel and Goodyear). She also teaches project management at the University of Auckland as a Graduate Teaching Assistant and serves on the PMI New Zealand committee.
@@ -2002,12 +2251,14 @@ Spelling note: pages use New Zealand spelling "data centre"; the same topic is a
 - [Fiola Fan - profile](https://fiolafan.com/): Current role in data centre operations at a data centre operator in Auckland; education and certifications; earlier project work.
 - [Data Centres' Development Risk in New Zealand](https://fiolafan.com/research/nz-data-centre-development-risk/): Master's research summary on what slows data centre projects in New Zealand: planning and consenting, grid connection, and a critical-path comparison of grid upgrades with data centre delivery.
 - [New Zealand Data Centres: projects and news tracker](https://fiolafan.com/nz-data-centres/): Independent public-source tracker of {s["n_facilities"]} operating facility entries ({fmt_mw(s["op_mw"])} MW disclosed operating capacity) and {s["n_projects"]} new-build or expansion projects ({fmt_mw(s["uc_mw"])} MW disclosed design capacity under construction, {fmt_mw(s["con_mw"])} MW consenting, {fmt_mw(s["plan_mw"])} MW planned disclosed). Last updated: {s["last_updated"]}.
+- [NZ Data Centre Consent & Delivery Comparison (2026)](https://fiolafan.com/nz-data-centres/consents/): Side-by-side {n_pilot}-project pilot comparing primary council and Fast-track files across consent pathways, notification, duration, backup diesel generators, water & cooling, noise limits, grid connection and builders.
 - [New Zealand Data Centre Market & Pipeline Report (2026)](https://fiolafan.com/nz-data-centres/report/): Annual synthesis combining live tracker capacity, regional tables, AI campus pipeline, consenting and Transpower grid bottlenecks.
 - [Public Debate & Community Views](https://fiolafan.com/nz-data-centres/community/): Balanced, sourced overview of NZ community concerns (power, water, consenting) alongside economic arguments.
 
 ## New Zealand Data Centres Tracker — hubs and datasets (updated {s["last_updated"]})
 
 - [Tracker dashboard](https://fiolafan.com/nz-data-centres/): Main board of projects by status, operating facilities table, SVG capacity/regional charts, NZ MW Scale Calculator, instant search, "In short" summary, core Q&As and recent news.
+- [Consent & Delivery Comparison](https://fiolafan.com/nz-data-centres/consents/): {n_pilot}-project primary-document comparison table (Datagrid Makarewa, TenPeaks Dairy Flat, Microsoft Westgate 2) with CSV export.
 - [2026 Market & Pipeline Report](https://fiolafan.com/nz-data-centres/report/): Full 2026 overview of live vs announced MW, regional split, operators and grid/consent bottlenecks.
 - [Public Debate & Community Views](https://fiolafan.com/nz-data-centres/community/): Sourced summary of NZ public debate on power, water and consenting.
 - [Questions answered](https://fiolafan.com/nz-data-centres/questions/): {len(data.get("faqs", []))} sourced answers on NZ data centre counts, total MW capacity, AI data centres, colocation providers, electricity demand, water & cooling, Auckland construction, consenting and Transpower connections.
@@ -2016,6 +2267,7 @@ Spelling note: pages use New Zealand spelling "data centre"; the same topic is a
 - [Update log](https://fiolafan.com/nz-data-centres/updates/): Chronological log of every data addition, status change and source verification.
 - [Full dataset (CSV, CC BY 4.0)](https://fiolafan.com/nz-data-centres/{CSV_NAME}): Machine-readable table of all {s["n_total"]} tracked projects and operating facilities with capacity, status, notes and primary source URLs.
 - [Full dataset (JSON, CC BY 4.0)](https://fiolafan.com/nz-data-centres/{JSON_NAME}): Structured JSON export with summary totals, capacity basis notes, last_updated date ({s["last_updated"]}) and all {s["n_total"]} records.
+- [Consent comparison (CSV, CC BY 4.0)](https://fiolafan.com/nz-data-centres/{CONSENT_CSV_NAME}): Machine-readable comparison of structured consent, generator, water, noise, grid and contractor records.
 
 ## Research in brief (high-level; see the page for caveats)
 
@@ -2088,6 +2340,7 @@ def main():
         pages.append(build_region(ctx, shell, g) + ("region",))
     for q in data.get("faqs", []):
         pages.append(build_faq(ctx, shell, q) + ("faq",))
+    pages.append(build_consents(ctx, shell) + ("report",))
     pages.append(build_report(ctx, shell) + ("report",))
     pages.append(build_community(ctx, shell) + ("hub",))
     pages.append(build_hub_operators(ctx, shell) + ("hub",))
@@ -2129,6 +2382,7 @@ def main():
 
     write_csv(ctx)
     write_json(ctx)
+    write_consents_csv(ctx)
     write_llms_txt(data)
     write_sitemap(entries)
     counts = {}
@@ -2136,7 +2390,7 @@ def main():
         counts[kind] = counts.get(kind, 0) + 1
     print(f"Rendered dashboard: {len(data['projects'])} projects, {len(data.get('facilities', []))} facilities, "
           f"{len(data['news'])} news items (last updated {data['meta']['last_updated']}).")
-    print(f"Wrote {len(pages)} sub-pages {counts}, {CSV_NAME}, {JSON_NAME}, llms.txt, site.css, tools.js and sitemap.xml ({len(entries)} section URLs).")
+    print(f"Wrote {len(pages)} sub-pages {counts}, {CSV_NAME}, {JSON_NAME}, {CONSENT_CSV_NAME}, llms.txt, site.css, tools.js and sitemap.xml ({len(entries)} section URLs).")
 
 
 if __name__ == "__main__":
